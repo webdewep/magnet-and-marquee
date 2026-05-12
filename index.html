@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Магнитная кнопка + Бегущая строка</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #111;
+      color: #eee;
+      overflow-x: hidden;
+    }
+
+    /* ── SECTION 1: Magnetic button ── */
+    .hero {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      border-bottom: 1px solid #222;
+    }
+    .hero-label {
+      font-size: .7rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #555;
+    }
+    .magnet-zone {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 56px;
+    }
+    .magnet-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: 1rem 2.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #111;
+      background: #eee;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      will-change: transform;
+      /* spring return */
+      transition: transform .55s cubic-bezier(.23,1.1,.32,1),
+                  background .2s ease;
+      user-select: none;
+    }
+    .magnet-btn:hover { background: #fff; }
+    .magnet-btn span { pointer-events: none; display: inline-block; }
+    .hero-hint {
+      font-size: .8rem;
+      color: #444;
+    }
+
+    /* ── SECTION 2: Marquee ── */
+    .marquee-section {
+      height: 300vh;         /* tall — gives scroll room */
+      position: relative;
+    }
+    .marquee-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      overflow: hidden;
+      background: #111;
+    }
+    .marquee-label {
+      font-size: .7rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #555;
+    }
+    .marquee-track-wrap {
+      width: 100%;
+      overflow: hidden;
+    }
+    /* Each row is a flex of items; JS moves it via translateX */
+    .marquee-track {
+      display: flex;
+      white-space: nowrap;
+      will-change: transform;
+    }
+    .marquee-track--rev {
+      margin-top: .5rem;
+    }
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 0 1.5rem;
+      font-size: clamp(1.4rem, 3vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -.01em;
+      text-transform: uppercase;
+      color: #eee;
+      flex-shrink: 0;
+    }
+    .marquee-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #555;
+      display: inline-block;
+    }
+    .marquee-hint {
+      font-size: .8rem;
+      color: #444;
+    }
+
+    /* ── below ── */
+    .below {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #444;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ 1. MAGNETIC BUTTON ══ -->
+<section class="hero">
+  <span class="hero-label">01 — Магнитная кнопка</span>
+  <div class="magnet-zone" id="magnetZone">
+    <button class="magnet-btn" id="magnetBtn">
+      <span id="btnText">Начать</span>
+      <span id="btnArrow">→</span>
+    </button>
+  </div>
+  <p class="hero-hint">Подведите курсор — кнопка тянется. Уведите — возвращается.</p>
+</section>
+
+<!-- ══ 2. SCROLL MARQUEE ══ -->
+<div class="marquee-section" id="marqueeSection">
+  <div class="marquee-sticky">
+    <span class="marquee-label">02 — Бегущая строка</span>
+
+    <div class="marquee-track-wrap">
+      <div class="marquee-track" id="track1">
+        <span class="marquee-item">Разработка <span class="marquee-dot"></span></span>
+        <span class="marquee-item">Дизайн <span class="marquee-dot"></span></span>
+        <span class="marquee-item">Анимации <span class="marquee-dot"></span></span>
+        <span class="marquee-item">Интерфейс <span class="marquee-dot"></span></span>
+        <span class="marquee-item">Продукт <span class="marquee-dot"></span></span>
+        <span class="marquee-item">Разработка <span class="marquee-dot"></span></span>
+        <span class="marquee-item">Дизайн <span class="marquee-dot"></span></span>
+        <span class="marquee-item">Анимации <span class="marquee-dot"></span></span>
+        <span class="marquee-item">Интерфейс <span class="marquee-dot"></span></span>
+        <span class="marquee-item">Продукт <span class="marquee-dot"></span></span>
+      </div>
+    </div>
+
+    <div class="marquee-track-wrap">
+      <div class="marquee-track marquee-track--rev" id="track2">
+        <span class="marquee-item">Frontend <span class="marquee-dot"></span></span>
+        <span class="marquee-item">Motion <span class="marquee-dot"></span></span>
+        <span class="marquee-item">UX <span class="marquee-dot"></span></span>
+        <span class="marquee-item">JavaScript <span class="marquee-dot"></span></span>
+        <span class="marquee-item">CSS <span class="marquee-dot"></span></span>
+        <span class="marquee-item">Frontend <span class="marquee-dot"></span></span>
+        <span class="marquee-item">Motion <span class="marquee-dot"></span></span>
+        <span class="marquee-item">UX <span class="marquee-dot"></span></span>
+        <span class="marquee-item">JavaScript <span class="marquee-dot"></span></span>
+        <span class="marquee-item">CSS <span class="marquee-dot"></span></span>
+      </div>
+    </div>
+
+    <p class="marquee-hint">↓ Скролльте — строка реагирует на направление и скорость</p>
+  </div>
+</div>
+
+<div class="below">Конец страницы</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   1. MAGNETIC BUTTON
+   ══════════════════════════════════════════════ */
+(function () {
+  var zone = document.getElementById('magnetZone');
+  var btn  = document.getElementById('magnetBtn');
+  if (!zone || !btn) return;
+
+  var PULL = 0.42;
+  var inside = false;
+
+  function center() {
+    var r = btn.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  zone.addEventListener('mouseenter', function () {
+    inside = true;
+    btn.style.transition = 'transform .12s ease, background .2s ease';
+  });
+
+  zone.addEventListener('mousemove', function (e) {
+    if (!inside) return;
+    var c  = center();
+    var dx = (e.clientX - c.x) * PULL;
+    var dy = (e.clientY - c.y) * PULL;
+    btn.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  });
+
+  zone.addEventListener('mouseleave', function () {
+    inside = false;
+    btn.style.transition = 'transform .55s cubic-bezier(.23,1.1,.32,1), background .2s ease';
+    btn.style.transform  = 'translate(0px,0px)';
+  });
+}());
+
+/* ══════════════════════════════════════════════
+   2. SCROLL-REACTIVE MARQUEE
+
+   Approach:
+   - sticky контейнер фиксирует полосу на экране
+     пока идёт скролл через высокую секцию (300vh)
+   - каждый rAF кадр: берём scrollY, считаем delta
+   - delta → velocity с friction-затуханием
+   - offset1 / offset2 накапливают пикселей пройденных
+   - модуло на halfWidth — бесшовный луп
+   - track1 едет влево при scroll-down (−), track2 вправо (+)
+   ══════════════════════════════════════════════ */
+(function () {
+  var t1 = document.getElementById('track1');
+  var t2 = document.getElementById('track2');
+  if (!t1 || !t2) return;
+
+  /* половина ширины одного «прогона» — после неё картинка повторяется */
+  var half1 = 0, half2 = 0;
+  function measure() {
+    half1 = t1.scrollWidth / 2;
+    half2 = t2.scrollWidth / 2;
+  }
+  measure();
+
+  var offset1 = 0;
+  var offset2 = 0;
+  var velocity = 0;
+  var lastY = window.scrollY;
+  var FRICTION = 0.85;
+  var SPEED    = 1.4;   /* множитель чувствительности */
+  var MAX      = 50;    /* px/frame cap */
+
+  function loop() {
+    var y    = window.scrollY;
+    var diff = y - lastY;
+    lastY    = y;
+
+    /* накапливаем скорость */
+    velocity += diff * SPEED;
+    if (velocity >  MAX) velocity =  MAX;
+    if (velocity < -MAX) velocity = -MAX;
+
+    /* затухание */
+    velocity *= FRICTION;
+    if (Math.abs(velocity) < 0.05) velocity = 0;
+
+    if (half1 > 0) {
+      offset1 -= velocity;
+      /* нормализуем в диапазон [-half1, 0] */
+      offset1 = ((offset1 % half1) + half1) % half1 - half1;
+      t1.style.transform = 'translateX(' + offset1 + 'px)';
+    }
+
+    if (half2 > 0) {
+      offset2 += velocity;
+      /* нормализуем в диапазон [0, half2] */
+      offset2 = ((offset2 % half2) + half2) % half2;
+      t2.style.transform = 'translateX(' + (offset2 - half2) + 'px)';
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+
+  /* пересчёт при ресайзе */
+  var resizeTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(measure, 150);
+  }, { passive: true });
+}());
+</script>
+</body>
+</html>
